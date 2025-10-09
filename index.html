@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>জায়া ভাইয়ের ক্রাশ</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a237e, #311b92);
+            color: white;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 400px;
+            margin: 0 auto;
+            background: rgba(0, 0, 0, 0.9);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+            border: 2px solid #3949ab;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #3949ab, #1a237e);
+            padding: 20px;
+            text-align: center;
+            border-bottom: 3px solid #5c6bc0;
+        }
+
+        .game-title {
+            font-size: 28px;
+            font-weight: bold;
+            color: #fff;
+            text-shadow: 0 2px 10px rgba(255, 255, 255, 0.3);
+        }
+
+        .subtitle {
+            font-size: 14px;
+            color: #c5cae9;
+            margin-top: 5px;
+        }
+
+        .multiplier-history {
+            background: #0d1b2a;
+            padding: 12px;
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            border-bottom: 2px solid #1e3a5f;
+        }
+
+        .multiplier-item {
+            background: linear-gradient(135deg, #1565c0, #0d47a1);
+            padding: 10px 15px;
+            border-radius: 8px;
+            font-weight: bold;
+            min-width: 70px;
+            text-align: center;
+            border: 1px solid #42a5f5;
+        }
+
+        .multiplier-item:first-child {
+            background: linear-gradient(135deg, #e53935, #b71c1c);
+            border: 1px solid #ef5350;
+        }
+
+        .game-area {
+            position: relative;
+            height: 300px;
+            background: linear-gradient(180deg, #0a1929 0%, #1a3a5f 100%);
+            overflow: hidden;
+        }
+
+        #gameArea {
+            width: 100%;
+            height: 100%;
+            position: relative;
+        }
+
+        .current-multiplier {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            font-size: 36px;
+            font-weight: bold;
+            color: #4caf50;
+            text-shadow: 0 0 15px rgba(76, 175, 80, 0.7);
+            z-index: 20;
+        }
+
+        .betting-section {
+            padding: 20px;
+            background: #111927;
+        }
+
+        .balance-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            font-size: 16px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 12px;
+            border-radius: 10px;
+        }
+
+        .bet-controls {
+            background: linear-gradient(135deg, #1e3a5f, #0d1b2a);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 15px;
+            border: 1px solid #3949ab;
+        }
+
+        .bet-amount {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .bet-input {
+            background: #000;
+            border: 2px solid #3949ab;
+            border-radius: 8px;
+            color: white;
+            padding: 10px;
+            width: 140px;
+            text-align: center;
+            font-size: 16px;
+        }
+
+        .quick-bets {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+
+        .quick-bet {
+            background: linear-gradient(135deg, #3949ab, #283593);
+            border: none;
+            color: white;
+            padding: 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .quick-bet:hover {
+            background: linear-gradient(135deg, #5c6bc0, #3949ab);
+            transform: translateY(-2px);
+        }
+
+        .action-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .btn {
+            padding: 16px;
+            border: none;
+            border-radius: 10px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 16px;
+        }
+
+        .btn-bet {
+            background: linear-gradient(135deg, #4caf50, #2e7d32);
+            color: white;
+        }
+
+        .btn-bet:hover {
+            background: linear-gradient(135deg, #66bb6a, #4caf50);
+            transform: translateY(-2px);
+        }
+
+        .btn-cashout {
+            background: linear-gradient(135deg, #f44336, #c62828);
+            color: white;
+        }
+
+        .btn-cashout:hover {
+            background: linear-gradient(135deg, #ef5350, #f44336);
+            transform: translateY(-2px);
+        }
+
+        .btn:disabled {
+            background: #666;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .auto-bet {
+            background: linear-gradient(135deg, #1e3a5f, #0d1b2a);
+            padding: 20px;
+            border-radius: 15px;
+            margin-top: 15px;
+            border: 1px solid #3949ab;
+        }
+
+        .stats {
+            background: linear-gradient(135deg, #1a237e, #0d1b2a);
+            padding: 20px;
+            text-align: center;
+            font-size: 14px;
+            border-top: 2px solid #3949ab;
+        }
+
+        #message {
+            text-align: center;
+            margin-top: 15px;
+            color: #ffd54f;
+            font-weight: bold;
+            min-height: 25px;
+            font-size: 16px;
+        }
+
+        .plane {
+            position: absolute;
+            z-index: 10;
+            left: 50%;
+            transform: translateX(-50%);
+            transition: bottom 0.1s ease-out;
+        }
+
+        .trail-dot {
+            position: absolute;
+            background: radial-gradient(circle, #ffd600, #ff6d00);
+            border-radius: 50%;
+            z-index: 5;
+            pointer-events: none;
+        }
+
+        .explosion {
+            position: absolute;
+            border-radius: 50%;
+            z-index: 15;
+            pointer-events: none;
+            animation: explode 0.6s ease-out;
+        }
+
+        @keyframes explode {
+            0% { transform: scale(0); opacity: 1; }
+            100% { transform: scale(3); opacity: 0; }
+        }
+
+        .multiplier-line {
+            position: absolute;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            width: 2px;
+            z-index: 2;
+        }
+
+        .multiplier-text {
+            position: absolute;
+            right: 30px;
+            color: #4caf50;
+            font-weight: bold;
+            font-size: 14px;
+            z-index: 3;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="game-title">জায়া ভাইয়ের ক্রাশ</div>
+            <div class="subtitle">Cash out before the plane crashes!</div>
+        </div>
+
+        <div class="multiplier-history" id="multiplierHistory">
+            <!-- Multipliers will be added dynamically -->
+        </div>
+
+        <div class="game-area">
+            <div id="gameArea">
+                <img id="plane" class="plane" src="https://raw.githubusercontent.com/emamulk63-design/joya-crash-game/main/crush.png" 
+                     style="width: 150px; height: 75px; display: none; bottom: 50px;">
+                <!-- Multiplier lines will be added here -->
+            </div>
+            <div class="current-multiplier" id="currentMultiplier">1.00x</div>
+        </div>
+
+        <div class="betting-section">
+            <div class="balance-info">
+                <span>Balance: <span id="balance">10,000</span> BDT</span>
+                <span>Bet: <span id="currentBet">0</span> BDT</span>
+            </div>
+
+            <div class="bet-controls">
+                <div class="bet-amount">
+                    <span>Bet Amount</span>
+                    <input type="number" class="bet-input" id="betAmount" value="10.00" min="10" step="10">
+                </div>
+                <div class="quick-bets">
+                    <button class="quick-bet" data-amount="100">100</button>
+                    <button class="quick-bet" data-amount="200">200</button>
+                    <button class="quick-bet" data-amount="500">500</button>
+                    <button class="quick-bet" data-amount="10000">10,000</button>
+                </div>
+                <div class="action-buttons">
+                    <button class="btn btn-bet" id="placeBet">Place Bet</button>
+                    <button class="btn btn-cashout" id="cashout" disabled>Cash Out</button>
+                </div>
+            </div>
+
+            <div class="auto-bet">
+                <div style="text-align: center; margin-bottom: 15px; color: #c5cae9; font-size: 16px;">Auto Bet</div>
+                <div class="bet-controls">
+                    <div class="bet-amount">
+                        <span>Bet Amount</span>
+                        <input type="number" class="bet-input" id="autoBetAmount" value="10.00" min="10" step="10">
+                    </div>
+                    <div class="quick-bets">
+                        <button class="quick-bet" data-auto="100">100</button>
+                        <button class="quick-bet" data-auto="200">200</button>
+                        <button class="quick-bet" data-auto="500">500</button>
+                        <button class="quick-bet" data-auto="10000">10,000</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="message"></div>
+
+        <div class="stats">
+            <div>Total Win: <span id="totalWin">941,335.22</span> BDT</div>
+            <div style="margin-top: 8px;"><span id="betsCount">2716</span>/9835 Bets</div>
+        </div>
+    </div>
+
+    <script>
+        // Game variables
+        let balance = 10000;
+        let currentBet = 0;
+        let multiplier = 1.00;
+        let isGameRunning = false;
+        let planeY = 0;
+        let planeSpeed = 2;
+        let crashPoint = 0;
+        let gameAnimation;
+        let totalWin = 941335.22;
+        let betsCount = 2716;
+        let history = [1.09, 6.86, 2.29, 1.82, 5.11, 1.20, 4.68, 9.40];
+        let trailDots = [];
+        let multiplierLines = [];
+        let direction = 1; // 1 for up, -1 for down
+
+        // DOM elements
+        const balanceElement = document.getElementById('balance');
+        const currentBetElement = document.getElementById('currentBet');
+        const currentMultiplierElement = document.getElementById('currentMultiplier');
+        const betAmountInput = document.getElementById('betAmount');
+        const autoBetAmountInput = document.getElementById('autoBetAmount');
+        const placeBetButton = document.getElementById('placeBet');
+        const cashoutButton = document.getElementById('cashout');
+        const messageElement = document.getElementById('message');
+        const multiplierHistoryElement = document.getElementById('multiplierHistory');
+        const totalWinElement = document.getElementById('totalWin');
+        const betsCountElement = document.getElementById('betsCount');
+        const gameArea = document.getElementById('gameArea');
+        const plane = document.getElementById('plane');
+
+        // Initialize game
+        function initGame() {
+            gameArea.style.position = 'relative';
+            gameArea.style.width = '100%';
+            gameArea.style.height = '100%';
+            gameArea.style.background = 'linear-gradient(180deg, #0a1929 0%, #1a3a5f 100%)';
+            
+            createMultiplierLines();
+            initHistory();
+            updateDisplay();
+        }
+
+        // Create multiplier lines
+        function createMultiplierLines() {
+            const multipliers = [1, 2, 5, 10, 15, 20, 25, 30];
+            multipliers.forEach((mult, index) => {
+                const yPos = 50 + (index * 35);
+                
+                // Line
+                const line = document.createElement('div');
+                line.className = 'multiplier-line';
+                line.style.height = '100%';
+                line.style.top = '0';
+                line.style.right = '20px';
+                gameArea.appendChild(line);
+
+                // Text
+                const text = document.createElement('div');
+                text.className = 'multiplier-text';
+                text.textContent = mult + 'x';
+                text.style.top = yPos + 'px';
+                gameArea.appendChild(text);
+
+                multiplierLines.push({line, text});
+            });
+        }
+
+        // Initialize multiplier history
+        function initHistory() {
+            multiplierHistoryElement.innerHTML = '';
+            history.forEach((mult, index) => {
+                const item = document.createElement('div');
+                item.className = 'multiplier-item';
+                item.textContent = mult.toFixed(2) + 'x';
+                if (index === 0) {
+                    item.style.background = 'linear-gradient(135deg, #e53935, #b71c1c)';
+                }
+                multiplierHistoryElement.appendChild(item);
+            });
+        }
+
+        // Quick bet buttons
+        document.querySelectorAll('.quick-bet[data-amount]').forEach(button => {
+            button.addEventListener('click', function() {
+                const amount = this.getAttribute('data-amount');
+                betAmountInput.value = amount;
+            });
+        });
+
+        document.querySelectorAll('.quick-bet[data-auto]').forEach(button => {
+            button.addEventListener('click', function() {
+                const amount = this.getAttribute('data-auto');
+                autoBetAmountInput.value = amount;
+            });
+        });
+
+        // Place bet button
+        placeBetButton.addEventListener('click', function() {
+            if (!isGameRunning) {
+                const betAmount = parseFloat(betAmountInput.value);
+                if (betAmount >= 10 && balance >= betAmount) {
+                    currentBet = betAmount;
+                    balance -= currentBet;
+                    updateDisplay();
+                    startGame();
+                    showMessage(`বেট প্লেসড: ${betAmount} BDT`);
+                } else if (betAmount < 10) {
+                    showMessage("ন্যূনতম বেট ১০ BDT!");
+                } else {
+                    showMessage("ব্যালেন্স পর্যাপ্ত নয়!");
+                }
+            }
+        });
+
+        // Cashout button
+        cashoutButton.addEventListener('click', function() {
+            if (isGameRunning && currentBet > 0) {
+                cashOut();
+            }
+        });
+
+        // Start game function
+        function startGame() {
+            isGameRunning = true;
+            planeY = 50; // Start from bottom
+            multiplier = 1.00;
+            planeSpeed = 2;
+            direction = 1; // Start moving up
+            
+            // Random crash point between 1.01x and 30x
+            crashPoint = 1.01 + Math.random() * 29;
+            
+            // Show plane at bottom center
+            plane.style.display = 'block';
+            plane.style.bottom = planeY + 'px';
+            plane.style.left = '50%';
+            plane.style.transform = 'translateX(-50%)';
+            
+            placeBetButton.disabled = true;
+            cashoutButton.disabled = false;
+            
+            // Clear previous trail
+            clearTrail();
+            
+            gameLoop();
+        }
+
+        // Game loop
+        function gameLoop() {
+            if (!isGameRunning) return;
+
+            // Update multiplier and plane position
+            multiplier += 0.02;
+            
+            // Move plane up and down within screen bounds
+            planeY += planeSpeed * direction;
+            
+            // Change direction when hitting top or bottom boundaries
+            const maxHeight = gameArea.offsetHeight - 100; // 100px from top
+            const minHeight = 50; // 50px from bottom
+            
+            if (planeY >= maxHeight) {
+                direction = -1; // Move down
+                planeY = maxHeight;
+            } else if (planeY <= minHeight) {
+                direction = 1; // Move up
+                planeY = minHeight;
+            }
+            
+            // Increase speed over time
+            planeSpeed *= 1.001;
+
+            // Update plane position
+            plane.style.bottom = planeY + 'px';
+            
+            // Create trail effect
+            createTrailDot();
+
+            // Check for crash
+            if (multiplier >= crashPoint) {
+                crash();
+                return;
+            }
+
+            updateDisplay();
+            gameAnimation = requestAnimationFrame(gameLoop);
+        }
+
+        // Create trail dot
+        function createTrailDot() {
+            const dot = document.createElement('div');
+            dot.className = 'trail-dot';
+            
+            const size = 3 + (multiplier * 0.3);
+            const opacity = 0.8 - (multiplier * 0.02);
+            
+            dot.style.width = size + 'px';
+            dot.style.height = size + 'px';
+            dot.style.background = `radial-gradient(circle, #ffd600, #ff6d00)`;
+            dot.style.left = '50%';
+            dot.style.bottom = (planeY - 10) + 'px';
+            dot.style.transform = 'translateX(-50%)';
+            dot.style.position = 'absolute';
+            dot.style.opacity = Math.max(0.2, opacity);
+            
+            gameArea.appendChild(dot);
+            trailDots.push(dot);
+
+            // Remove old dots if too many
+            if (trailDots.length > 40) {
+                const oldDot = trailDots.shift();
+                if (oldDot && oldDot.parentNode) {
+                    oldDot.parentNode.removeChild(oldDot);
+                }
+            }
+        }
+
+        // Clear trail
+        function clearTrail() {
+            trailDots.forEach(dot => {
+                if (dot && dot.parentNode) {
+                    dot.parentNode.removeChild(dot);
+                }
+            });
+            trailDots = [];
+        }
+
+        // Cash out function
+        function cashOut() {
+            if (isGameRunning && currentBet > 0) {
+                const winAmount = Math.floor(currentBet * multiplier * 100) / 100;
+                balance += winAmount;
+                totalWin += winAmount;
+                betsCount++;
+                
+                // Add to history
+                history.unshift(parseFloat(multiplier.toFixed(2)));
+                if (history.length > 8) history.pop();
+                initHistory();
+                
+                showMessage(`💰 ক্যাশ আউট! ${multiplier.toFixed(2)}x এ জিতেছেন: ${winAmount} BDT`);
+                resetGame();
+            }
+        }
+
+        // Crash function
+        function crash() {
+            betsCount++;
+            
+            // Add explosion effect
+            createExplosion();
+            
+            // Add to history
+            history.unshift(parseFloat(multiplier.toFixed(2)));
+            if (history.length > 8) history.pop();
+            initHistory();
+            
+            showMessage(`💥 ক্রাশ! ${multiplier.toFixed(2)}x এ হারিয়েছেন: ${currentBet} BDT`);
+            
+            setTimeout(() => {
+                resetGame();
+            }, 1500);
+        }
+
+        // Create explosion effect
+        function createExplosion() {
+            for (let i = 0; i < 20; i++) {
+                setTimeout(() => {
+                    const explosion = document.createElement('div');
+                    explosion.className = 'explosion';
+                    
+                    const size = 10 + Math.random() * 30;
+                    const offsetX = (Math.random() - 0.5) * 100;
+                    const offsetY = (Math.random() - 0.5) * 100;
+                    
+                    explosion.style.width = size + 'px';
+                    explosion.style.height = size + 'px';
+                    explosion.style.background = 'radial-gradient(circle, #ff0000, #ff8800, #ff0000)';
+                    explosion.style.left = `calc(50% + ${offsetX}px)`;
+                    explosion.style.bottom = (planeY + offsetY) + 'px';
+                    explosion.style.transform = 'translateX(-50%)';
+                    explosion.style.opacity = '0.8';
+                    
+                    gameArea.appendChild(explosion);
+                    
+                    // Remove explosion after animation
+                    setTimeout(() => {
+                        if (explosion.parentNode) {
+                            explosion.parentNode.removeChild(explosion);
+                        }
+                    }, 600);
+                }, i * 70);
+            }
+        }
+
+        // Reset game function
+        function resetGame() {
+            isGameRunning = false;
+            cancelAnimationFrame(gameAnimation);
+            currentBet = 0;
+            multiplier = 1.00;
+            
+            // Hide plane
+            plane.style.display = 'none';
+            
+            // Clear trail
+            clearTrail();
+            
+            placeBetButton.disabled = false;
+            cashoutButton.disabled = true;
+            
+            updateDisplay();
+        }
+
+        // Update display
+        function updateDisplay() {
+            balanceElement.textContent = balance.toLocaleString();
+            currentBetElement.textContent = currentBet.toLocaleString();
+            currentMultiplierElement.textContent = multiplier.toFixed(2) + 'x';
+            totalWinElement.textContent = totalWin.toLocaleString();
+            betsCountElement.textContent = betsCount;
+        }
+
+        // Show message
+        function showMessage(msg) {
+            messageElement.textContent = msg;
+            setTimeout(() => {
+                messageElement.textContent = '';
+            }, 4000);
+        }
+
+        // Initialize game when image loads
+        plane.onload = function() {
+            initGame();
+        };
+
+        // If image fails to load, still initialize game
+        plane.onerror = function() {
+            console.log('ছবি লোড হয়নি, কিন্তু গেম চলবে');
+            initGame();
+        };
+
+        // Initialize on window load
+        window.addEventListener('load', initGame);
+    </script>
+</body>
+</html>
